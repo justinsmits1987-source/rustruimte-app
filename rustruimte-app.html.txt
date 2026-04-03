@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-health prototype | burn-out preventie GGZ</title>
+  <style>
+    :root{
+      --bg: #f6f8f5;
+      --surface: #ffffff;
+      --surface-2: #eef3ee;
+      --text: #193127;
+      --muted: #4a6257;
+      --primary: #204c3a;
+      --primary-2: #2b6a52;
+      --accent: #d18b1f;
+      --danger: #9a2f2f;
+      --danger-soft: #fff1f1;
+      --success: #2d6b45;
+      --success-soft: #edf7f0;
+      --warn: #8a5b00;
+      --warn-soft: #fff6e5;
+      --error-soft: #fbeaea;
+      --border: #d6dfd8;
+      --shadow: 0 8px 24px rgba(19, 49, 39, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --focus: 3px solid #d18b1f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--primary);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 16px 110px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-top: 6px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn .2s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card h1, .card h2, .card h3 {
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-height: 94px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 46px;
+      transition: transform .05s ease, opacity .15s ease, background .15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-2);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-warning {
+      background: #fff2d9;
+      color: #6c4500;
+      border: 1px solid #edcf93;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-link {
+      background: transparent;
+      color: var(--primary);
+      text-decoration: underline;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .notice {
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      border: 1px solid transparent;
+    }
+
+    .notice.info {
+      background: #f4f8f6;
+      border-color: var(--border);
+    }
+
+    .notice.success {
+      background: var(--success-soft);
+      border-color: #cfe7d6;
+    }
+
+    .notice.warn {
+      background: var(--warn-soft);
+      border-color: #f0d999;
+    }
+
+    .notice.danger {
+      background: var(--error-soft);
+      border-color: #e9b1b1;
+    }
+
+    .privacy-box {
+      background: #f4f8f6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .question {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .question legend {
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: stretch;
+      margin-top: 10px;
+    }
+
+    .scale label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      padding: 10px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 76px;
+      font-size: 0.83rem;
+    }
+
+    .scale input {
+      margin: 0;
+      transform: scale(1.15);
+    }
+
+    .result-banner {
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .result-green {
+      background: var(--success-soft);
+      border-color: #cce3d3;
+    }
+
+    .result-yellow {
+      background: var(--warn-soft);
+      border-color: #eed390;
+    }
+
+    .result-red {
+      background: var(--error-soft);
+      border-color: #e5b1b1;
+    }
+
+    .history-list,
+    .resource-list,
+    .contact-list,
+    .chat-messages {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item,
+    .resource-item,
+    .contact-item,
+    .chat-bubble {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 14px;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .resource-item h3,
+    .contact-item h3 {
+      margin-bottom: 8px;
+    }
+
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 280px;
+    }
+
+    .chat-messages {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 260px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      box-shadow: none;
+    }
+
+    .chat-bubble.user {
+      margin-left: auto;
+      background: #e9f1ed;
+      border-color: #d2e2d8;
+    }
+
+    .chat-bubble.bot {
+      margin-right: auto;
+      background: #fff;
+    }
+
+    .chat-meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .chat-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chat-form textarea {
+      min-height: 92px;
+    }
+
+    .floating-crisis {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 50;
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 999px;
+      box-shadow: 0 14px 30px rgba(154, 47, 47, 0.28);
+      cursor: pointer;
+      max-width: calc(100vw - 28px);
+    }
+
+    .nav {
+      position: sticky;
+      bottom: 0;
+      background: rgba(246, 248, 245, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding: 10px 0 0;
+    }
+
+    .nav-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 10px 8px;
+      min-height: 56px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: var(--surface-2);
+      color: var(--primary);
+      border-color: #b8cbc0;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 49, 39, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 760px;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+      box-shadow: 0 -8px 30px rgba(25, 49, 39, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .kbd {
+      display: inline-block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 6px;
+      background: #fff;
+      font-size: 0.82rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding-left: 22px;
+        padding-right: 22px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .modal {
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="floating-crisis" id="openCrisisBtn" aria-label="Open directe hulp en veiligheid">
+    Ik voel me niet veilig
+  </button>
+
+  <div class="app" id="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">Rustruimte</div>
+        <div class="brand-subtitle">Anonieme ondersteuning voor GGZ-medewerkers</div>
+      </div>
+      <div class="pill" id="userStatus" aria-live="polite">Niet ingelogd</div>
+    </div>
+
+    <!-- SCHERM 1 -->
+    <section class="screen active" id="screen-start" aria-labelledby="startTitle">
+      <div class="card">
+        <h1 id="startTitle">Anoniem starten</h1>
+        <p class="muted">
+          Je gebruikt deze demo zonder persoonsgegevens. Je kiest zelf een nickname en wachtwoord om later terug te keren.
+          Alles blijft lokaal op dit apparaat opgeslagen.
+        </p>
+
+        <div class="privacy-box" aria-label="Privacyverklaring">
+          <strong>Privacyverklaring</strong>
+          <p class="small">
+            Deze prototype-app gebruikt geen backend en deelt geen gegevens met een werkgever, teammanager of andere partij.
+            Ingevoerde informatie wordt alleen lokaal in de browser opgeslagen via LocalStorage.
+            Gebruik voor extra veiligheid bij voorkeur een privé-apparaat.
+          </p>
+        </div>
+
+        <div class="grid grid-2" style="margin-top: 16px;">
+          <div class="card" style="margin: 0; box-shadow:none;">
+            <h2>Nieuw profiel</h2>
+            <div class="field">
+              <label for="registerNickname">Nickname</label>
+              <input id="registerNickname" type="text" maxlength="24" placeholder="Bijv. NachtdienstMaan" aria-label="Kies een nickname" />
+            </div>
+            <div class="field">
+              <label for="registerPassword">Wachtwoord</label>
+              <input id="registerPassword" type="password" maxlength="50" placeholder="Kies een wachtwoord" aria-label="Kies een wachtwoord" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="registerBtn">Profiel aanmaken</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin: 0; box-shadow:none;">
+            <h2>Terugkeren</h2>
+            <div class="field">
+              <label for="loginNickname">Nickname</label>
+              <input id="loginNickname" type="text" maxlength="24" placeholder="Jouw nickname" aria-label="Voer je nickname in" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Wachtwoord</label>
+              <input id="loginPassword" type="password" maxlength="50" placeholder="Jouw wachtwoord" aria-label="Voer je wachtwoord in" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="loginBtn">Inloggen</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="startMessage" class="notice info" aria-live="polite">
+          Tip: de demo bewaart alleen gegevens op dit toestel. Wis je browserdata, dan verdwijnt deze informatie ook.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERM 2 -->
+    <section class="screen" id="screen-test" aria-labelledby="testTitle">
+      <div class="card">
+        <h1 id="testTitle">Burn-out zelftest</h1>
+        <p class="muted">
+          Hieronder staat een korte check met 7 stellingen, geïnspireerd op de thema’s vermoeidheid, afstandelijkheid en ervaren functioneren.
+          Geef per stelling aan hoe vaak dit de afgelopen periode voor jou speelde.
+        </p>
+
+        <div class="notice info small">
+          Antwoordopties lopen van <strong>0 = nooit</strong> tot <strong>6 = altijd / dagelijks</strong>.
+        </div>
+
+        <form id="burnoutForm" novalidate>
+          <div class="grid">
+            <fieldset class="question">
+              <legend>1. Aan het einde van mijn werkdag voel ik me emotioneel leeg.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 1">
+                <label><input type="radio" name="q1" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q1" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q1" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q1" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q1" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q1" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q1" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>2. Ik merk dat ik moe opsta als ik aan een werkdag denk.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 2">
+                <label><input type="radio" name="q2" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q2" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q2" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q2" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q2" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q2" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q2" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>3. Tijdens mijn werk voel ik me opgebrand.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 3">
+                <label><input type="radio" name="q3" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q3" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q3" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q3" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q3" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q3" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q3" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>4. Ik merk dat ik afstandelijker reageer op collega’s of cliënten dan ik wil.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 4">
+                <label><input type="radio" name="q4" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q4" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q4" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q4" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q4" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q4" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q4" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>5. Ik voel minder betrokkenheid bij mijn werk dan eerder.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 5">
+                <label><input type="radio" name="q5" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q5" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q5" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q5" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q5" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q5" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q5" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>6. Ik heb het gevoel dat ik minder effectief ben in mijn werk dan ik zou willen.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 6">
+                <label><input type="radio" name="q6" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q6" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q6" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q6" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q6" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q6" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q6" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="question">
+              <legend>7. Ik merk dat ik meer moeite heb om me te concentreren of mijn dag te overzien.</legend>
+              <div class="scale" role="radiogroup" aria-label="Vraag 7">
+                <label><input type="radio" name="q7" value="0" />0<br><span>Nooit</span></label>
+                <label><input type="radio" name="q7" value="1" />1<br><span>Zelden</span></label>
+                <label><input type="radio" name="q7" value="2" />2<br><span>Af en toe</span></label>
+                <label><input type="radio" name="q7" value="3" />3<br><span>Regelmatig</span></label>
+                <label><input type="radio" name="q7" value="4" />4<br><span>Vaak</span></label>
+                <label><input type="radio" name="q7" value="5" />5<br><span>Bijna altijd</span></label>
+                <label><input type="radio" name="q7" value="6" />6<br><span>Altijd</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Score berekenen</button>
+            <button type="button" class="btn btn-secondary" id="resetTestBtn">Opnieuw invullen</button>
+          </div>
+        </form>
+
+        <div id="testResult" class="hidden" aria-live="polite" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- SCHERM 3 -->
+    <section class="screen" id="screen-dashboard" aria-labelledby="dashboardTitle">
+      <div class="card">
+        <h1 id="dashboardTitle">Persoonlijk dashboard</h1>
+        <p class="muted">
+          Alleen zichtbaar voor deze gebruiker op dit apparaat.
+        </p>
+
+        <div id="dashboardSummary" class="notice info" aria-live="polite">
+          Nog geen testresultaten beschikbaar.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resultaathistorie</h2>
+        <div id="historyList" class="history-list" aria-live="polite">
+          <div class="history-item muted">Nog geen metingen opgeslagen.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Snelle ondersteuning</h2>
+        <div class="resource-list">
+          <div class="resource-item">
+            <h3>Ademhalingsoefening</h3>
+            <p class="muted small">Adem 4 tellen in, houd 4 tellen vast, adem 6 tellen uit. Herhaal dit 5 rondes. Laat je schouders zakken.</p>
+          </div>
+          <div class="resource-item">
+            <h3>Slaaptips</h3>
+            <p class="muted small">Houd een vast slaapmoment aan, beperk schermen in het laatste halfuur en maak je slaapkamer donker en rustig.</p>
+          </div>
+          <div class="resource-item">
+            <h3>Time-management</h3>
+            <p class="muted small">Kies vandaag maximaal 3 hoofdtaken. Plan herstelmomenten van 5 minuten tussen emotioneel intensieve contactmomenten.</p>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn btn-primary" id="talkBtn">Praten met iemand</button>
+          <button class="btn btn-secondary" id="newTestBtn">Nieuwe zelftest</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERM 4 -->
+    <section class="screen" id="screen-chat" aria-labelledby="chatTitle">
+      <div class="card">
+        <h1 id="chatTitle">Coaching chat</h1>
+        <p class="muted">
+          Dit is een gesimuleerde chat met een ervaringsdeskundige coach. De reacties zijn voorgeprogrammeerd en bedoeld als eerste steunmoment.
+        </p>
+
+        <div class="chat-wrap">
+          <div class="chat-messages" id="chatMessages" aria-live="polite" aria-label="Chatgesprek"></div>
+
+          <form class="chat-form" id="chatForm">
+            <label class="sr-only" for="chatInput">Typ je bericht</label>
+            <textarea id="chatInput" placeholder="Bijvoorbeeld: ik ben al weken moe en heb nergens zin in..." aria-label="Typ je bericht aan de coach"></textarea>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Versturen</button>
+              <button type="button" class="btn btn-warning" id="toDoctorBtn">Door naar bedrijfsarts</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHERM 5 -->
+    <section class="screen" id="screen-crisis" aria-labelledby="crisisTitle">
+      <div class="card">
+        <h1 id="crisisTitle">Directe hulp en regie</h1>
+        <div class="notice danger">
+          Voel je je onveilig, overspoeld of heb je het idee dat het niet meer gaat? Neem direct contact op met iemand in je omgeving of met een hulpdienst.
+        </div>
+
+        <div class="contact-list">
+          <div class="contact-item">
+            <h3>Bedrijfsarts</h3>
+            <p class="muted small">Pas hieronder zelf het nummer of de contactlink aan voor jouw situatie.</p>
+            <p><a id="occupationalDoctorLink" href="tel:+31000000000">Bel bedrijfsarts</a></p>
+          </div>
+
+          <div class="contact-item">
+            <h3>113 Zelfmoordpreventie</h3>
+            <p class="muted small">Direct contact voor psychische nood of suïcidale gedachten.</p>
+            <p><a href="tel:113">Bel 113</a><br><a href="tel:08000113">Of bel gratis 0800 0113</a></p>
+          </div>
+
+          <div class="contact-item">
+            <h3>Huisarts</h3>
+            <p class="muted small">Pas hieronder zelf het nummer van je huisarts of huisartsenpost aan.</p>
+            <p><a id="gpLink" href="tel:+31000000001">Bel huisarts</a></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px; box-shadow:none;">
+          <h2>Eigen contacten instellen</h2>
+          <div class="field">
+            <label for="doctorPhone">Telefoonnummer bedrijfsarts</label>
+            <input id="doctorPhone" type="tel" placeholder="Bijv. 0381234567" aria-label="Telefoonnummer bedrijfsarts" />
+          </div>
+          <div class="field">
+            <label for="gpPhone">Telefoonnummer huisarts</label>
+            <input id="gpPhone" type="tel" placeholder="Bijv. 0387654321" aria-label="Telefoonnummer huisarts" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveContactsBtn">Opslaan</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px; box-shadow:none;">
+          <h2>Opt-out en wissen</h2>
+          <p class="muted small">
+            Je kunt alle lokaal opgeslagen gegevens van dit profiel wissen. Dit verwijdert je testhistorie, chatgeschiedenis en profiel op dit apparaat.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-danger" id="wipeDataBtn">Alle data wissen</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav hidden" id="bottomNav" aria-label="Hoofdnavigatie">
+      <div class="nav-inner">
+        <button data-target="screen-test" aria-label="Ga naar zelftest">Zelftest</button>
+        <button data-target="screen-dashboard" aria-label="Ga naar dashboard">Dashboard</button>
+        <button data-target="screen-chat" aria-label="Ga naar coaching chat">Chat</button>
+        <button data-target="screen-crisis" aria-label="Ga naar hulp en wissen">Hulp</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="crisisModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Directe hulp</h2>
+      <div class="notice danger">
+        Ben je direct in gevaar of maak je je zorgen om je eigen veiligheid? Bel direct iemand die nu kan helpen.
+      </div>
+
+      <div class="contact-list">
+        <div class="contact-item">
+          <h3>113 Zelfmoordpreventie</h3>
+          <p><a href="tel:113">Bel 113</a><br><a href="tel:08000113">Of gratis 0800 0113</a></p>
+        </div>
+
+        <div class="contact-item">
+          <h3>Bedrijfsarts</h3>
+          <p><a id="modalDoctorLink" href="tel:+31000000000">Bel bedrijfsarts</a></p>
+        </div>
+
+        <div class="contact-item">
+          <h3>Huisarts</h3>
+          <p><a id="modalGpLink" href="tel:+31000000001">Bel huisarts</a></p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="goToCrisisScreenBtn">Open hulpscherm</button>
+        <button class="btn btn-secondary" id="closeModalBtn">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rustruimte_app_data_v1';
+    let state = loadState();
+    let currentUser = null;
+
+    const screens = Array.from(document.querySelectorAll('.screen'));
+    const bottomNav = document.getElementById('bottomNav');
+    const navButtons = Array.from(bottomNav.querySelectorAll('button'));
+    const userStatus = document.getElementById('userStatus');
+
+    const startMessage = document.getElementById('startMessage');
+    const testResult = document.getElementById('testResult');
+    const dashboardSummary = document.getElementById('dashboardSummary');
+    const historyList = document.getElementById('historyList');
+    const chatMessages = document.getElementById('chatMessages');
+
+    const crisisModal = document.getElementById('crisisModal');
+    const occupationalDoctorLink = document.getElementById('occupationalDoctorLink');
+    const gpLink = document.getElementById('gpLink');
+    const modalDoctorLink = document.getElementById('modalDoctorLink');
+    const modalGpLink = document.getElementById('modalGpLink');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            users: {},
+            activeNickname: null
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          users: parsed.users || {},
+          activeNickname: parsed.activeNickname || null
+        };
+      } catch (e) {
+        return {
+          users: {},
+          activeNickname: null
+        };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function hashPassword(input) {
+      let hash = 0;
+      for (let i = 0; i < input.length; i++) {
+        hash = ((hash << 5) - hash) + input.charCodeAt(i);
+        hash |= 0;
+      }
+      return String(hash);
+    }
+
+    function sanitizeNickname(name) {
+      return name.trim().replace(/\s+/g, ' ').slice(0, 24);
+    }
+
+    function getUser() {
+      if (!currentUser) return null;
+      return state.users[currentUser] || null;
+    }
+
+    function createUser(nickname, password) {
+      state.users[nickname] = {
+        passwordHash: hashPassword(password),
+        history: [],
+        chat: [],
+        contacts: {
+          doctor: '',
+          gp: ''
+        },
+        createdAt: new Date().toISOString()
+      };
+      state.activeNickname = nickname;
+      currentUser = nickname;
+      saveState();
+    }
+
+    function loginUser(nickname, password) {
+      const user = state.users[nickname];
+      if (!user) return false;
+      if (user.passwordHash !== hashPassword(password)) return false;
+      state.activeNickname = nickname;
+      currentUser = nickname;
+      saveState();
+      return true;
+    }
+
+    function logoutUser() {
+      state.activeNickname = null;
+      currentUser = null;
+      saveState();
+    }
+
+    function ensureChatSeed() {
+      const user = getUser();
+      if (!user) return;
+      if (!user.chat || user.chat.length === 0) {
+        user.chat = [
+          {
+            role: 'bot',
+            text: 'Hoi. Fijn dat je er bent. Je hoeft hier niets perfect te formuleren. Vertel maar rustig wat je merkt aan jezelf.',
+            time: new Date().toISOString()
+          }
+        ];
+        saveState();
+      }
+    }
+
+    function showMessage(el, type, html) {
+      el.className = 'notice ' + type;
+      el.innerHTML = html;
+    }
+
+    function showScreen(id) {
+      screens.forEach(screen => {
+        screen.classList.toggle('active', screen.id === id);
+      });
+
+      navButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === id);
+      });
+
+      if (id === 'screen-dashboard') renderDashboard();
+      if (id === 'screen-chat') renderChat();
+      if (id === 'screen-crisis') renderContacts();
+      if (id === 'screen-test') renderLastResultPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateUIAuth() {
+      const isLoggedIn = !!currentUser;
+      bottomNav.classList.toggle('hidden', !isLoggedIn);
+      userStatus.textContent = isLoggedIn ? ('Anoniem actief: ' + currentUser) : 'Niet ingelogd';
+
+      if (!isLoggedIn) {
+        showScreen('screen-start');
+        return;
+      }
+
+      renderContacts();
+      renderDashboard();
+      ensureChatSeed();
+      showScreen('screen-dashboard');
+    }
+
+    function riskInfo(score) {
+      if (score <= 14) {
+        return {
+          level: 'laag risico',
+          colorClass: 'result-green',
+          noticeClass: 'success',
+          label: 'Groen',
+          advice: 'Je antwoorden wijzen op een relatief laag risico. Blijf wel aandacht houden voor herstel, rust en signalen van stapeling.'
+        };
+      }
+      if (score <= 28) {
+        return {
+          level: 'opgelet',
+          colorClass: 'result-yellow',
+          noticeClass: 'warn',
+          label: 'Geel',
+          advice: 'Er zijn signalen die vragen om aandacht. Kijk de komende dagen bewust naar herstel, belasting en steun. Bespreek het op tijd met iemand die je vertrouwt.'
+        };
+      }
+      return {
+        level: 'actie vereist',
+        colorClass: 'result-red',
+        noticeClass: 'danger',
+        label: 'Rood',
+        advice: 'Je score laat duidelijke signalen van overbelasting zien. Het is verstandig om vandaag nog met iemand te praten en extra steun te organiseren.'
+      };
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('nl-NL', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getLatestHistory() {
+      const user = getUser();
+      if (!user || !user.history || user.history.length === 0) return null;
+      return user.history[user.history.length - 1];
+    }
+
+    function renderLastResultPreview() {
+      const latest = getLatestHistory();
+      if (!latest) {
+        testResult.classList.add('hidden');
+        testResult.innerHTML = '';
+        return;
+      }
+      const info = riskInfo(latest.total);
+      testResult.classList.remove('hidden');
+      testResult.innerHTML = `
+        <div class="result-banner ${info.colorClass}">
+          <strong>Laatst opgeslagen resultaat</strong>
+          <p style="margin:8px 0 4px;">Score: <strong>${latest.total}/42</strong> • Signaal: <strong>${info.label}</strong></p>
+          <p class="small" style="margin:0;">${info.advice}</p>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const user = getUser();
+      if (!user) return;
+
+      const latest = getLatestHistory();
+      if (!latest) {
+        showMessage(
+          dashboardSummary,
+          'info',
+          'Nog geen testresultaten beschikbaar. Start met de zelftest om een eerste beeld te krijgen.'
+        );
+      } else {
+        const info = riskInfo(latest.total);
+        showMessage(
+          dashboardSummary,
+          info.noticeClass,
+          `<strong>Laatste score:</strong> ${latest.total}/42 • <strong>${info.label}</strong><br><span class="small">${info.advice}</span>`
+        );
+      }
+
+      if (!user.history || user.history.length === 0) {
+        historyList.innerHTML = `<div class="history-item muted">Nog geen metingen opgeslagen.</div>`;
+      } else {
+        const items = [...user.history].reverse().map(entry => {
+          const info = riskInfo(entry.total);
+          return `
+            <div class="history-item">
+              <strong>${info.label} • ${entry.total}/42</strong>
+              <div class="history-meta">
+                <span>${formatDate(entry.time)}</span>
+                <span>${info.level}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        historyList.innerHTML = items;
+      }
+    }
+
+    function renderChat() {
+      const user = getUser();
+      if (!user) return;
+      ensureChatSeed();
+
+      chatMessages.innerHTML = user.chat.map(msg => `
+        <div class="chat-bubble ${msg.role === 'user' ? 'user' : 'bot'}">
+          <div class="chat-meta">${msg.role === 'user' ? currentUser : 'Coach'} • ${new Date(msg.time).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</div>
+          <div>${escapeHtml(msg.text).replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('');
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function renderContacts() {
+      const user = getUser();
+      if (!user) return;
+
+      const doctor = user.contacts?.doctor || '';
+      const gp = user.contacts?.gp || '';
+
+      occupationalDoctorLink.href = doctor ? `tel:${normalizeTel(doctor)}` : 'tel:+31000000000';
+      occupationalDoctorLink.textContent = doctor ? `Bel bedrijfsarts (${doctor})` : 'Bel bedrijfsarts';
+      modalDoctorLink.href = occupationalDoctorLink.href;
+      modalDoctorLink.textContent = occupationalDoctorLink.textContent;
+
+      gpLink.href = gp ? `tel:${normalizeTel(gp)}` : 'tel:+31000000001';
+      gpLink.textContent = gp ? `Bel huisarts (${gp})` : 'Bel huisarts';
+      modalGpLink.href = gpLink.href;
+      modalGpLink.textContent = gpLink.textContent;
+
+      document.getElementById('doctorPhone').value = doctor;
+      document.getElementById('gpPhone').value = gp;
+    }
+
+    function normalizeTel(value) {
+      return value.replace(/[^\d+]/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function interpretPrompt(text) {
+      const lower = text.toLowerCase();
+      const latest = getLatestHistory();
+      const latestRisk = latest ? riskInfo(latest.total).label : null;
+
+      if (
+        lower.includes('niet veilig') ||
+        lower.includes('ik wil stoppen') ||
+        lower.includes('ik zie het niet meer') ||
+        lower.includes('suïc') ||
+        lower.includes('zelfmoord')
+      ) {
+        return 'Het klinkt alsof het nu echt zwaar is. Blijf hier niet alleen mee lopen. Gebruik direct de knop "Ik voel me niet veilig" of neem meteen contact op met 113, je huisarts of iemand in je omgeving die nu bij je kan zijn.';
+      }
+
+      if (lower.includes('moe') || lower.includes('uitgeput') || lower.includes('leeg')) {
+        return 'Dat klinkt als meer dan gewone drukte. Als vermoeidheid zich opstapelt, helpt het vaak om vandaag nog één ding te schrappen en iemand hardop te vertellen hoe vol het voelt. Wat kost je nu het meeste energie?';
+      }
+
+      if (lower.includes('slapen') || lower.includes('wakker') || lower.includes('nacht')) {
+        return 'Slaapproblemen maken overbelasting vaak nog sterker. Probeer vanavond niet te mikken op perfecte slaap, maar op rust: licht dimmen, scherm weg, adem rustig uit. Wil je dat ik met je meedenk over een korte avondroutine?';
+      }
+
+      if (lower.includes('werkdruk') || lower.includes('te veel') || lower.includes('rooster')) {
+        return 'Je hoeft werkdruk niet eerst volledig te bewijzen voordat je hem serieus mag nemen. Kijk eens: wat is vandaag echt noodzakelijk, wat kan wachten en wat moet je niet alleen dragen?';
+      }
+
+      if (lower.includes('afstand') || lower.includes('collega') || lower.includes('cliënt')) {
+        return 'Dat je dit opmerkt, is juist een belangrijk signaal. Afstandelijkheid ontstaat vaak wanneer je al te lang aan staat. Mild kijken naar jezelf is hier geen luxe maar nodig.';
+      }
+
+      if (latestRisk === 'Rood') {
+        return 'Je laatste zelftest liet al zien dat het spannend aan het worden is. Ik zou je echt aanraden om vandaag een echt persoon in te schakelen. Dat kan een collega, leidinggevende, bedrijfsarts of huisarts zijn. Wat is de kleinste stap die je nu durft te zetten?';
+      }
+
+      if (latestRisk === 'Geel') {
+        return 'Je signalen vragen aandacht, ook als je nog doorgaat. Soms helpt het om herstel niet pas na werk te plannen, maar midden op de dag. Wat zou voor jou een haalbaar rustmoment zijn vandaag?';
+      }
+
+      return 'Dank je dat je dit deelt. Je hoeft het hier niet netjes of compleet te zeggen. Vaak helpt het om één situatie te pakken: wanneer merkte je voor het eerst dat het je te veel begon te worden?';
+    }
+
+    function addChatMessage(role, text) {
+      const user = getUser();
+      if (!user) return;
+      user.chat.push({
+        role,
+        text,
+        time: new Date().toISOString()
+      });
+      saveState();
+      renderChat();
+    }
+
+    // REGISTER
+    document.getElementById('registerBtn').addEventListener('click', () => {
+      const nickname = sanitizeNickname(document.getElementById('registerNickname').value);
+      const password = document.getElementById('registerPassword').value.trim();
+
+      if (!nickname || nickname.length < 3) {
+        showMessage(startMessage, 'danger', 'Kies een nickname van minimaal 3 tekens.');
+        return;
+      }
+
+      if (!password || password.length < 4) {
+        showMessage(startMessage, 'danger', 'Kies een wachtwoord van minimaal 4 tekens.');
+        return;
+      }
+
+      if (state.users[nickname]) {
+        showMessage(startMessage, 'warn', 'Deze nickname bestaat al op dit apparaat. Kies een andere of log in.');
+        return;
+      }
+
+      createUser(nickname, password);
+      ensureChatSeed();
+      showMessage(startMessage, 'success', 'Profiel aangemaakt. Je bent anoniem ingelogd op dit apparaat.');
+      updateUIAuth();
+    });
+
+    // LOGIN
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const nickname = sanitizeNickname(document.getElementById('loginNickname').value);
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (loginUser(nickname, password)) {
+        ensureChatSeed();
+        showMessage(startMessage, 'success', 'Welkom terug. Je gegevens zijn lokaal geladen.');
+        updateUIAuth();
+      } else {
+        showMessage(startMessage, 'danger', 'Inloggen lukt niet. Controleer nickname en wachtwoord.');
+      }
+    });
+
+    // TEST SUBMIT
+    document.getElementById('burnoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) {
+        showMessage(startMessage, 'danger', 'Maak eerst een anoniem profiel aan of log in.');
+        showScreen('screen-start');
+        return;
+      }
+
+      const answers = [];
+      for (let i = 1; i <= 7; i++) {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!checked) {
+          testResult.classList.remove('hidden');
+          testResult.innerHTML = `<div class="notice danger">Vul eerst alle 7 vragen in.</div>`;
+          return;
+        }
+        answers.push(Number(checked.value));
+      }
+
+      const total = answers.reduce((a, b) => a + b, 0);
+      const info = riskInfo(total);
+      const entry = {
+        time: new Date().toISOString(),
+        answers,
+        total
+      };
+
+      user.history.push(entry);
+      saveState();
+
+      testResult.classList.remove('hidden');
+      testResult.innerHTML = `
+        <div class="result-banner ${info.colorClass}">
+          <h2 style="margin-top:0;">Uitslag: ${info.label}</h2>
+          <p><strong>Totale score:</strong> ${total} van 42</p>
+          <p>${info.advice}</p>
+          <p class="small muted">Deze uitslag is een signaalcheck en geen diagnose. Gebruik hem om eerder steun of herstel te organiseren.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" onclick="showScreen('screen-dashboard')">Naar dashboard</button>
+          <button class="btn btn-warning" type="button" onclick="showScreen('screen-chat')">Praten met iemand</button>
+        </div>
+      `;
+
+      renderDashboard();
+    });
+
+    document.getElementById('resetTestBtn').addEventListener('click', () => {
+      document.getElementById('burnoutForm').reset();
+      testResult.classList.add('hidden');
+      testResult.innerHTML = '';
+    });
+
+    // DASHBOARD BUTTONS
+    document.getElementById('talkBtn').addEventListener('click', () => showScreen('screen-chat'));
+    document.getElementById('newTestBtn').addEventListener('click', () => showScreen('screen-test'));
+
+    // CHAT
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addChatMessage('user', text);
+      input.value = '';
+
+      const reply = interpretPrompt(text);
+      setTimeout(() => {
+        addChatMessage('bot', reply);
+      }, 350);
+    });
+
+    document.getElementById('toDoctorBtn').addEventListener('click', () => {
+      const user = getUser();
+      const phone = user?.contacts?.doctor ? normalizeTel(user.contacts.doctor) : '';
+      if (phone) {
+        window.location.href = `tel:${phone}`;
+      } else {
+        alert('Nog geen nummer van de bedrijfsarts ingesteld. Je kunt dit invullen op het hulpscherm.');
+        showScreen('screen-crisis');
+      }
+    });
+
+    // CONTACTS
+    document.getElementById('saveContactsBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      user.contacts.doctor = document.getElementById('doctorPhone').value.trim();
+      user.contacts.gp = document.getElementById('gpPhone').value.trim();
+      saveState();
+      renderContacts();
+      alert('Contactgegevens opgeslagen op dit apparaat.');
+    });
+
+    // WIPE
+    document.getElementById('wipeDataBtn').addEventListener('click', () => {
+      const user = getUser();
+      if (!user) return;
+      const sure = confirm('Weet je zeker dat je alle lokaal opgeslagen data van dit profiel wilt wissen?');
+      if (!sure) return;
+
+      delete state.users[currentUser];
+      logoutUser();
+      saveState();
+      document.getElementById('burnoutForm').reset();
+      testResult.classList.add('hidden');
+      testResult.innerHTML = '';
+      document.getElementById('chatInput').value = '';
+      showMessage(startMessage, 'success', 'Alle gegevens van dit profiel zijn gewist van dit apparaat.');
+      updateUIAuth();
+    });
+
+    // MODAL
+    document.getElementById('openCrisisBtn').addEventListener('click', () => {
+      renderContacts();
+      crisisModal.classList.add('open');
+      crisisModal.setAttribute('aria-hidden', 'false');
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeCrisisModal);
+    crisisModal.addEventListener('click', (e) => {
+      if (e.target === crisisModal) closeCrisisModal();
+    });
+
+    function closeCrisisModal() {
+      crisisModal.classList.remove('open');
+      crisisModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('goToCrisisScreenBtn').addEventListener('click', () => {
+      closeCrisisModal();
+      if (currentUser) {
+        showScreen('screen-crisis');
+      } else {
+        showScreen('screen-start');
+      }
+    });
+
+    // BOTTOM NAV
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => showScreen(btn.dataset.target));
+    });
+
+    // ESC to close modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && crisisModal.classList.contains('open')) {
+        closeCrisisModal();
+      }
+    });
+
+    // Restore active user
+    if (state.activeNickname && state.users[state.activeNickname]) {
+      currentUser = state.activeNickname;
+      ensureChatSeed();
+    }
+
+    // Expose for inline buttons
+    window.showScreen = showScreen;
+
+    updateUIAuth();
+  </script>
+</body>
+</html>
